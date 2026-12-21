@@ -1,4 +1,4 @@
-## AutoSense: Automated Street Condition Assessment
+# AutoSense: Automated Street Condition Assessment
 
 AutoSense is an automated system for assessing street conditions at scale using geospatial data, street-level imagery, and computer vision. It builds on [Streetsense](https://github.com/geosensing/streetsense). The system works by:
 
