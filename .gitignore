@@ -8,3 +8,10 @@ scripts/google_api.txt
 /scripts/openai/.ipynb_checkpoints
 /coded_results/openai
 scripts/.DS_Store
+
+/work/
+/.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.gguf

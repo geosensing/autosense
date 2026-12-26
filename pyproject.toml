@@ -1,0 +1,16 @@
+[project]
+name = "autosense"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "geo-sampling", "pandas>=2.2", "pyarrow", "pillow", "scikit-learn>=1.6", "requests", "scikit-image"
+]
+
+[tool.uv.sources]
+geo-sampling = { path = "../geo-sampling" }
+
+[dependency-groups]
+dev = ["black", "isort", "flake8", "pytest"]
+
+[tool.isort]
+profile = "black"

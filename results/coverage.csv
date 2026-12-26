@@ -1,0 +1,8 @@
+city,source,views,blank,positive,readable,target_views,frame_segments,sampled,covered
+Delhi,Bikecam,2417,326,589.0,1853,1819.0,580608.0,,
+Delhi,StreetSight,769,123,144.0,644,753.0,580608.0,1500.0,1171.0
+Mumbai,Bikecam,2809,900,1453.0,1902,2561.0,126827.0,,
+Mumbai,StreetSight,636,79,319.0,557,628.0,126827.0,1500.0,1246.0
+Navi Mumbai,Bikecam,1999,379,1051.0,1615,1614.0,125804.0,,
+Navi Mumbai,StreetSight,537,147,158.0,388,537.0,125804.0,1500.0,1134.0
+Bangalore,Bikecam,2015,0,538.0,1631,,,,
