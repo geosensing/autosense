@@ -115,3 +115,23 @@ def test_join_blank():
     sample = [(digest, row.y) for digest, _, row in matched()]
     assert len(sample) == len(dict(sample)) == 75
     assert sum(dict(sample).values()) == 55
+
+
+@pytest.mark.parametrize("damage", ["missing_id", "swapped_ids", "missing_heading"])
+def test_invalid_assignment(damage):
+    p = draw(roads(), "Mumbai", 1, 11)
+    # The two morning assignments have different weights but the same protocol.
+    p["heading"] = 90
+    obs = p[["id", "heading"]].assign(
+        hour=p.slot.str[:2].astype(int), image=None, y=p.road.eq("primary").astype(int)
+    )
+    if damage == "missing_id":
+        p.loc[0, "id"] = obs.loc[0, "id"] = np.nan
+    elif damage == "swapped_ids":
+        morning = p.slot == BLOCKS[0]
+        p.loc[morning, "id"] = p.loc[morning, "id"].to_numpy()[::-1]
+    else:
+        obs["heading"] = obs.heading.astype("Int64")
+        obs.loc[0, "heading"] = pd.NA
+    with pytest.raises(ValueError):
+        reconcile(p, obs, roads())
