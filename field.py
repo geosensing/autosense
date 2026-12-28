@@ -9,13 +9,15 @@ import pandas as pd
 from PIL import Image, ImageOps
 
 from analysis import metrics
-from sampling import BLOCKS, CITIES, KEY, frame, standardize, targets
+from sampling import BLOCKS, CITIES, KEY, assignment_ids, frame, standardize, targets
 from vision import MODEL, annotate
 
 
 def reconcile(plan, observed, roads):
     if not plan.id.is_unique or plan.duplicated(["site", "slot"]).any():
         raise ValueError("Repeated assignment")
+    if plan.id.isna().any() or not plan.id.eq(assignment_ids(plan)).fillna(False).all():
+        raise ValueError("Assignment id does not match city, site and time block")
     grid = targets(roads, BLOCKS)
     counts = plan.groupby(KEY).size()
     if not (len(counts) == len(grid) and counts.nunique() == 1):
@@ -54,7 +56,7 @@ def reconcile(plan, observed, roads):
     slot = pd.cut(actual.hour, [8, 12, 16, 20], labels=BLOCKS, right=False)
     if (
         not slot.eq(actual.slot).all()
-        or not actual.heading.eq(actual.heading_actual).all()
+        or not actual.heading.eq(actual.heading_actual).fillna(False).all()
     ):
         raise ValueError("Capture outside assigned time or heading")
     return data, grid

@@ -40,6 +40,11 @@ def targets(roads, slots):
     return grid
 
 
+def assignment_ids(plan):
+    city = plan.city.str.replace(" ", "_", regex=False)
+    return city + "_" + plan.site.astype(str) + "_" + plan.slot
+
+
 def draw(roads, city, n, seed):
     if n < 1 or n > roads.groupby("road").size().min():
         raise ValueError("Insufficient segments for balanced allocation")
@@ -70,7 +75,7 @@ def draw(roads, city, n, seed):
                     )
                 )
     d = pd.DataFrame(records)
-    d["id"] = city.replace(" ", "_") + "_" + d.site.astype(str) + "_" + d.slot
+    d["id"] = assignment_ids(d)
     return d
 
 
