@@ -1,0 +1,11 @@
+The photo is from Google Street View. Google blurs portions of the image to preserve privacy. Use only what is clearly visible in the frame.
+
+Answer the following questions as a human annotator would:
+- is_road_view: true if a street, road, or walking path is visible; false if the camera faces a wall, interior, or "no imagery" placeholder.
+- cracks: Does the road have any wear-and-tear cracks? (Do not count ordinary concrete slab expansion joints or cracks only on the sidewalk.)
+- potholes: Does the road have any potholes? (Do not count flat patches, shadows, wet spots, or stitching seams.)
+- litter: Do you see noticeable litter on the street or sidewalk? (Do not flag tiny ambiguous specks, leaves, roadside merchandise, or waste inside bins.)
+- paved_sidewalk: Do you see a paved sidewalk?
+- road_markings: Road markings are painted marks on the road to guide traffic (e.g. pedestrian crossings, lane dividers). Answer "clear" if there are clear road markings, "not_clear" if road markings are present but faded/unclear, or "none" if there are no road markings on the road.
+
+Return only valid JSON matching the schema.
