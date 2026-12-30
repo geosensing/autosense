@@ -87,5 +87,6 @@ def test_generated_tables_present():
     assert (REPO / "tabs" / "regional_poststrat.tex").is_file()
     assert (REPO / "tabs" / "city_coverage_balance.csv").is_file()
     assert (REPO / "tabs" / "city_coverage_balance.tex").is_file()
+    assert (REPO / "tabs" / "numbers.tex").is_file()
     assert (REPO / "figs" / "regional_poststrat.pdf").is_file()
     assert (REPO / "figs" / "coverage_and_road_tiers.pdf").is_file()

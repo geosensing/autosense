@@ -98,7 +98,7 @@ def write_validation_tex(df: pd.DataFrame, path: Path) -> None:
         r"\begin{table}[htbp]",
         r"\centering",
         r"\caption{Validation of Gemini 3.8 Flash against the "
-        r"302-image manual audit}",
+        r"302-image manual audit.}",
         r"\label{tab:validation}",
         r"\begin{tabular}{lrrrr}",
         r"\toprule",
@@ -161,7 +161,7 @@ def write_regional_tex(df: pd.DataFrame, path: Path) -> None:
         r"\begin{table}[htbp]",
         r"\centering",
         r"\caption{Unweighted road-attribute shares across 9,516 usable "
-        r"Street View frames in 82 cities}",
+        r"Street View frames in 82 cities.}",
         r"\label{tab:regional_shares}",
         r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{lrrrrrr}",

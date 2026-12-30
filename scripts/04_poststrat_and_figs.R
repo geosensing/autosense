@@ -211,7 +211,7 @@ fmt_cell <- function(m, s) sprintf("%.1f (%.1f)", m, s)
 tex_lines <- c(
   "\\begin{table}[htbp]",
   "\\centering",
-  "\\caption{OSM post-stratified road-attribute shares in the 75-city regional lottery}",
+  "\\caption{OpenStreetMap post-stratified road-attribute shares in the 75-city regional lottery.}",
   "\\label{tab:regional_poststrat}",
   "\\resizebox{\\textwidth}{!}{%",
   "\\begin{tabular}{lccccccc}",
@@ -340,7 +340,7 @@ write_csv(city_bal, file.path(tabs_dir, "city_coverage_balance.csv"))
 bal_lines <- c(
   "\\begin{table}[htbp]",
   "\\centering",
-  "\\caption{Covered versus uncovered cities in the 75-city regional lottery}",
+  "\\caption{Covered versus uncovered cities in the 75-city regional lottery.}",
   "\\label{tab:city_coverage_balance}",
   "\\begin{tabular}{lrrrrr}",
   "\\toprule",
@@ -371,4 +371,65 @@ bal_lines <- c(
 )
 writeLines(bal_lines, file.path(tabs_dir, "city_coverage_balance.tex"))
 
-cat("Wrote tabs/regional_poststrat.{csv,tex}, tabs/city_coverage_balance.{csv,tex}, and figs/*.{pdf,png}\n")
+# 8. Write generated LaTeX macros (tabs/numbers.tex) ---
+get_ps <- function(reg, col) {
+  ps_wide[[col]][ps_wide$region_short == reg]
+}
+cov_row <- city_bal[city_bal$status == "Covered (usable views)", ]
+unc_row <- city_bal[city_bal$status == "Uncovered (no usable views)", ]
+
+macro_lines <- c(
+  sprintf("\\newcommand{\\TotalImages}{%s}", format(nrow(attrs), big.mark = ",")),
+  sprintf("\\newcommand{\\UsableViews}{%s}", format(sum(attrs$is_road_view), big.mark = ",")),
+  sprintf("\\newcommand{\\NonRoadViews}{%s}", format(sum(!attrs$is_road_view), big.mark = ",")),
+  sprintf("\\newcommand{\\LotteryCoveredCities}{%d}", cov_row$n_cities),
+  sprintf("\\newcommand{\\LotteryUncoveredCities}{%d}", unc_row$n_cities),
+  sprintf("\\newcommand{\\LotteryUsableViews}{%s}", format(nrow(df_reg), big.mark = ",")),
+  sprintf("\\newcommand{\\CoveredMedPop}{%.1f}", cov_row$median_pop_k),
+  sprintf("\\newcommand{\\UncoveredMedPop}{%.1f}", unc_row$median_pop_k),
+  sprintf("\\newcommand{\\CoveredMedRoad}{%.1f}", cov_row$median_road_km),
+  sprintf("\\newcommand{\\UncoveredMedRoad}{%.1f}", unc_row$median_road_km),
+  sprintf("\\newcommand{\\AmericasSidewalk}{%.1f}", get_ps("Americas", "pct_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\AmericasSidewalkSE}{%.1f}", get_ps("Americas", "se_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\AmericasCov}{%.1f}", get_ps("Americas", "coverage_pct")),
+  sprintf("\\newcommand{\\EuropeSidewalk}{%.1f}", get_ps("Europe & Central Asia", "pct_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\EuropeSidewalkSE}{%.1f}", get_ps("Europe & Central Asia", "se_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\EuropeCov}{%.1f}", get_ps("Europe & Central Asia", "coverage_pct")),
+  sprintf("\\newcommand{\\EuropeLitter}{%.1f}", get_ps("Europe & Central Asia", "pct_r_litter")),
+  sprintf("\\newcommand{\\EuropeLitterSE}{%.1f}", get_ps("Europe & Central Asia", "se_r_litter")),
+  sprintf("\\newcommand{\\EuropeMarkings}{%.1f}", get_ps("Europe & Central Asia", "pct_r_clear_markings")),
+  sprintf("\\newcommand{\\EuropeMarkingsSE}{%.1f}", get_ps("Europe & Central Asia", "se_r_clear_markings")),
+  sprintf("\\newcommand{\\SouthAsiaSidewalk}{%.1f}", get_ps("South Asia", "pct_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\SouthAsiaSidewalkSE}{%.1f}", get_ps("South Asia", "se_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\SouthAsiaCov}{%.1f}", get_ps("South Asia", "coverage_pct")),
+  sprintf("\\newcommand{\\SouthAsiaLitter}{%.1f}", get_ps("South Asia", "pct_r_litter")),
+  sprintf("\\newcommand{\\SouthAsiaLitterSE}{%.1f}", get_ps("South Asia", "se_r_litter")),
+  sprintf("\\newcommand{\\SouthAsiaMarkings}{%.1f}", get_ps("South Asia", "pct_r_clear_markings")),
+  sprintf("\\newcommand{\\SouthAsiaMarkingsSE}{%.1f}", get_ps("South Asia", "se_r_clear_markings")),
+  sprintf("\\newcommand{\\SSASidewalk}{%.1f}", get_ps("Sub-Saharan Africa", "pct_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\SSASidewalkSE}{%.1f}", get_ps("Sub-Saharan Africa", "se_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\SSACov}{%.1f}", get_ps("Sub-Saharan Africa", "coverage_pct")),
+  sprintf("\\newcommand{\\SSALitter}{%.1f}", get_ps("Sub-Saharan Africa", "pct_r_litter")),
+  sprintf("\\newcommand{\\SSALitterSE}{%.1f}", get_ps("Sub-Saharan Africa", "se_r_litter")),
+  sprintf("\\newcommand{\\SSAMarkings}{%.1f}", get_ps("Sub-Saharan Africa", "pct_r_clear_markings")),
+  sprintf("\\newcommand{\\SSAMarkingsSE}{%.1f}", get_ps("Sub-Saharan Africa", "se_r_clear_markings")),
+  sprintf("\\newcommand{\\MENASidewalk}{%.1f}", get_ps("MENA & Pakistan", "pct_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\MENASidewalkSE}{%.1f}", get_ps("MENA & Pakistan", "se_r_paved_sidewalk")),
+  sprintf("\\newcommand{\\MENACov}{%.1f}", get_ps("MENA & Pakistan", "coverage_pct")),
+  sprintf("\\newcommand{\\EAPCov}{%.1f}", get_ps("East Asia & Pacific", "coverage_pct")),
+  sprintf("\\newcommand{\\EAPLitter}{%.1f}", get_ps("East Asia & Pacific", "pct_r_litter")),
+  sprintf("\\newcommand{\\EAPLitterSE}{%.1f}", get_ps("East Asia & Pacific", "se_r_litter")),
+  sprintf("\\newcommand{\\EAPMarkings}{%.1f}", get_ps("East Asia & Pacific", "pct_r_clear_markings")),
+  sprintf("\\newcommand{\\EAPMarkingsSE}{%.1f}", get_ps("East Asia & Pacific", "se_r_clear_markings")),
+  sprintf("\\newcommand{\\AmericasCracks}{%.1f}", get_ps("Americas", "pct_r_cracks")),
+  sprintf("\\newcommand{\\AmericasCracksSE}{%.1f}", get_ps("Americas", "se_r_cracks")),
+  sprintf("\\newcommand{\\EuropeCracks}{%.1f}", get_ps("Europe & Central Asia", "pct_r_cracks")),
+  sprintf("\\newcommand{\\EuropeCracksSE}{%.1f}", get_ps("Europe & Central Asia", "se_r_cracks")),
+  sprintf("\\newcommand{\\SSACracks}{%.1f}", get_ps("Sub-Saharan Africa", "pct_r_cracks")),
+  sprintf("\\newcommand{\\SSACracksSE}{%.1f}", get_ps("Sub-Saharan Africa", "se_r_cracks")),
+  sprintf("\\newcommand{\\SouthAsiaCracks}{%.1f}", get_ps("South Asia", "pct_r_cracks")),
+  sprintf("\\newcommand{\\SouthAsiaCracksSE}{%.1f}", get_ps("South Asia", "se_r_cracks"))
+)
+writeLines(macro_lines, file.path(tabs_dir, "numbers.tex"))
+
+cat("Wrote tabs/regional_poststrat.{csv,tex}, tabs/city_coverage_balance.{csv,tex}, tabs/numbers.tex, and figs/*.{pdf,png}\n")
