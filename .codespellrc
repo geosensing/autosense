@@ -1,3 +1,4 @@
 [codespell]
 builtin = clear,rare,en-GB_to_en-US
+ignore-words-list = Alph
 skip = *.pdf,*.png,*.jpg,*.jpeg,*.csv,*.tsv,*.json,*.jsonl,*.geojson,*.graphml,*.ipynb,*.html,*.svg,*.bib,*.bbl,*.lock,*.parquet

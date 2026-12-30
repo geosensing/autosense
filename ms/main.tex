@@ -92,7 +92,7 @@ Table~\ref{tab:regional_poststrat} and Figure~\ref{fig:regional_poststrat} prese
 \label{fig:regional_poststrat}
 \end{figure}
 
-Three patterns stand out. First, paved sidewalks separate world regions sharply: 70.0\% (SE 3.8) of streets in the Americas and 60.5\% (SE 7.2) in Europe and Central Asia have visible paved sidewalks, compared with 16.3\% (SE 7.5) in Sub-Saharan Africa and 3.1\% (SE 0.8) in South Asia. Comparing Table~\ref{tab:regional_poststrat} against the unweighted 82-city pooled shares in Appendix Table~\ref{tab:regional_shares} shows why sampling design matters: in South Asia, pooled sidewalks are 6.9\% because four large non-lottery Indian anchor cities raise the average, whereas the 13 randomly drawn South Asian lottery cities average 3.1\%. In MENA and Pakistan, equal-city weighting lowers sidewalks from 52.7\% pooled to 30.2\% (SE 14.4) once one or two heavily photographed cities stop dominating the image count.
+Three patterns stand out. First, paved sidewalks separate world regions sharply: 70.0\% (SE 3.8) of streets in the Americas and 60.5\% (SE 7.2) in Europe and Central Asia have visible paved sidewalks, compared with 16.3\% (SE 7.5) in Sub-Saharan Africa and 3.1\% (SE 0.8) in South Asia. Comparing Table~\ref{tab:regional_poststrat} against the unweighted 82-city pooled shares in Table~\ref{tab:regional_shares} shows why sampling design matters: in South Asia, pooled sidewalks are 6.9\% because four large non-lottery Indian anchor cities raise the average, whereas the 13 randomly drawn South Asian lottery cities average 3.1\%. In MENA and Pakistan, equal-city weighting lowers sidewalks from 52.7\% pooled to 30.2\% (SE 14.4) once one or two heavily photographed cities stop dominating the image count.
 
 Second, noticeable litter runs in the opposite direction, from 3.4\% (SE 1.6) in Europe and Central Asia and 7.2\% (SE 3.6) in East Asia and Pacific to 21.1\% (SE 4.6) in Sub-Saharan Africa and 33.8\% (SE 3.8) in South Asia. Clear road markings peak in Europe and Central Asia (33.2\%, SE 4.1) and East Asia and Pacific (27.4\%, SE 4.8) and fall to 8.7\% (SE 6.4) in Sub-Saharan Africa and 13.4\% (SE 2.9) in South Asia. Surface cracks are highest in the Americas (42.2\%, SE 7.0) and Europe and Central Asia (32.5\%, SE 6.8), where paved asphalt roads make up a larger share of the network than in Sub-Saharan Africa (10.6\%, SE 3.6) or South Asia (14.0\%, SE 0.9).
 
@@ -117,11 +117,16 @@ Third, single-angle $640 \times 640$ frames restrict what is observable. Sidewal
 
 Fourth, licensing restricts image redistribution. The coded attribute table, raw model responses, prompt, and code are publicly reproducible, while the 9,997 source JPEGs are archived under restricted access \citep{sood2026zenodo} in accordance with Google Maps Platform terms and privacy considerations. Researchers with authorized imagery can reuse the full pipeline for roughly \$1 per 1,000 frames, provided every new attribute passes an independent human audit before scaling.
 
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
 
 \clearpage
 \appendix
+\renewcommand{\thesection}{Appendix \Alph{section}}
+\renewcommand{\thetable}{\Alph{section}\arabic{table}}
+\renewcommand{\theHtable}{\Alph{section}\arabic{table}}
+\setcounter{table}{0}
 \section{Pooled 82-City Unweighted Shares}
 
 Table~\ref{tab:regional_shares} reports unweighted pooled shares across all 9,516 usable road views in the full 82-city dataset (the 57 covered regional-lottery cities plus 25 non-lottery comparison sites from \citealp{sood2026mwstreetview}).
