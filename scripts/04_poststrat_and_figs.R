@@ -315,4 +315,60 @@ p2 <- ggplot(tier_df, aes(x = value, y = reg_label, color = road_tier, shape = r
 
 save_evidence(p2, "coverage_and_road_tiers", width = 7.2, height = 3.8)
 
-cat("Wrote tabs/regional_poststrat.{csv,tex} and figs/{regional_poststrat,coverage_and_road_tiers}.{pdf,png}\n")
+# 7. Covered vs uncovered regional-lottery city diagnostic ---
+city_bal <- cities %>%
+  filter(regional == 1) %>%
+  mutate(
+    status = ifelse(
+      sampling_unit %in% unique(df_reg$sampling_unit),
+      "Covered (usable views)",
+      "Uncovered (no usable views)"
+    )
+  ) %>%
+  group_by(status) %>%
+  summarize(
+    n_cities = n(),
+    median_pop_k = round(median(population_2025, na.rm = TRUE) / 1e3, 1),
+    iqr_pop_k = round(IQR(population_2025, na.rm = TRUE) / 1e3, 1),
+    median_road_km = round(median(road_length_km, na.rm = TRUE), 1),
+    iqr_road_km = round(IQR(road_length_km, na.rm = TRUE), 1),
+    .groups = "drop"
+  )
+
+write_csv(city_bal, file.path(tabs_dir, "city_coverage_balance.csv"))
+
+bal_lines <- c(
+  "\\begin{table}[htbp]",
+  "\\centering",
+  "\\caption{Covered versus uncovered cities in the 75-city regional lottery}",
+  "\\label{tab:city_coverage_balance}",
+  "\\begin{tabular}{lrrrrr}",
+  "\\toprule",
+  "City status & Cities & Med. pop. (k) & IQR (k) & Med. roads (km) & IQR (km) \\\\",
+  "\\midrule"
+)
+for (i in seq_len(nrow(city_bal))) {
+  r <- city_bal[i, ]
+  bal_lines <- c(
+    bal_lines,
+    sprintf(
+      "%s & %d & %.1f & %.1f & %.1f & %.1f \\\\",
+      r$status,
+      r$n_cities,
+      r$median_pop_k,
+      r$iqr_pop_k,
+      r$median_road_km,
+      r$iqr_road_km
+    )
+  )
+}
+bal_lines <- c(
+  bal_lines,
+  "\\bottomrule",
+  "\\end{tabular}",
+  "\\par\\smallskip\\footnotesize\\emph{Note:} Compares the 57 regional-lottery cities with usable Street View frames against the 18 lottery cities with none, using GHSL 2025 population and frozen OpenStreetMap eligible road length from \\texttt{mw\\_streetview/data/cities.csv}.",
+  "\\end{table}"
+)
+writeLines(bal_lines, file.path(tabs_dir, "city_coverage_balance.tex"))
+
+cat("Wrote tabs/regional_poststrat.{csv,tex}, tabs/city_coverage_balance.{csv,tex}, and figs/*.{pdf,png}\n")

@@ -30,28 +30,58 @@
 \usepackage[authoryear,round]{natbib}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
 
-\title{AutoSense: Measuring Street Infrastructure Across 82 Cities from Street-Level Imagery}
+\title{AutoSense: An Automated Pipeline for Measuring Street Infrastructure from Street-Level Imagery}
 \author{Working draft}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
-\section{Thesis}
+\begin{abstract}
+Measuring visible street infrastructure across cities has traditionally required either expensive field audits or crowdsourced image labeling that varies with task wording and rater effort. We present AutoSense, a modular five-stage pipeline that combines probability sampling on OpenStreetMap road networks, explicit Street View coverage auditing, a human-audit validation gate, metered batch inference with a frontier vision-language model, and design-based survey post-stratification. We demonstrate the pipeline on 9,997 Google Street View images drawn across 82 cities (including a 75-city stratified regional lottery) at a total inference cost of \$9.17. On a 302-image manual audit, \texttt{gemini-3.8-flash} matches human coding on clear road markings ($\kappa = 0.72$), paved sidewalks ($0.65$), and noticeable litter ($0.60$), agrees moderately on surface cracks ($0.40$), and fails on potholes ($0.18$). Across the 57 covered cities in the regional lottery (6,504 usable road views), post-stratifying equal-city estimates to OpenStreetMap road tiers shows sharp regional divergence: paved sidewalks appear on 70.0\% (SE 3.8) of streets in the Americas and 60.5\% (SE 7.2) in Europe and Central Asia, versus 16.3\% (SE 7.5) in Sub-Saharan Africa and 3.1\% (SE 0.8) in South Asia, while noticeable litter runs from 3.4\% (SE 1.6) in Europe and Central Asia to 33.8\% (SE 3.8) in South Asia. Coverage itself varies from 79.6\% of sampled points in the Americas to 12.2\% in MENA and Pakistan, and the 18 uncovered lottery cities have nearly four times shorter mapped road networks than covered cities, underscoring why coverage auditing and post-stratification must travel with automated coding.
+\end{abstract}
 
-Frontier vision-language models (\texttt{gemini-3.8-flash}, under \$0.001 per image in batch mode) can measure visible street infrastructure at global scale only when paired with two safeguards: a frozen OpenStreetMap sampling frame that records where Google Street View fails to return an image, and a human audit that separates measurable attributes from unmeasurable ones.
+\section{Introduction}
 
-Across the 75-city regional lottery in \texttt{mw\_streetview} (57 covered cities, 6,504 usable road views), post-stratifying equal-city estimates to OpenStreetMap road tiers (\texttt{survey::postStratify}) confirms sharp regional gaps in visible street infrastructure. Paved sidewalks appear on 70.0\% (SE 3.8) of streets in the Americas and 60.5\% (SE 7.2) in Europe and Central Asia, compared with 16.3\% (SE 7.5) in Sub-Saharan Africa and 3.1\% (SE 0.8) in South Asia. Noticeable litter runs in the opposite direction, from 3.4\% (SE 1.6) in Europe and Central Asia to 33.8\% (SE 3.8) in South Asia. Coverage differs sharply across regions (79.6\% of sampled OSM points in the Americas and 70.9\% in South Asia versus 18.9\% in Sub-Saharan Africa and 12.2\% in MENA and Pakistan), which widens uncertainty in sparsely covered regions and makes coverage part of the substantive finding.
+Comparable measures of basic street infrastructure, such as paved sidewalks, clear lane markings, and street cleanliness, are scarce across low- and middle-income cities. Municipal inventories rarely share definitions across borders, and crowdsourced labeling of street-level photographs is slow, costly, and sensitive to task design \citep{laohaprapanon2026streetsense}. Frontier vision-language models lower the cost of coding a photograph to less than one tenth of a cent, but running a model over scraped imagery does not by itself produce valid city or regional estimates. Convenience image collections over-represent major thoroughfares and heavily photographed neighborhoods \citep{quinn2019every,hou2024streetscapes,fan2025coverage}, and unvalidated models fail silently on fine-grained road defects or ambiguous prompts.
 
-\section{Validation}
+AutoSense addresses both measurement and selection in one reproducible workflow. Rather than treating automated coding as a standalone step, the pipeline pairs five modular building blocks: a probability sampling frame on frozen OpenStreetMap networks, an explicit coverage audit of every sampled location, a human-audit validation gate that filters out unmeasurable attributes before spending money at scale, metered batch inference with a fixed JSON schema, and design-based post-stratification with city-clustered standard errors.
 
-Before coding the 82-city sample, we validated \texttt{gemini-3.8-flash} (\texttt{prompts/road\_attributes.txt}) on the 302-image manual audit from \texttt{streetsense} (Bangkok, Jakarta, and Lagos). Table~\ref{tab:validation} reports agreement and Cohen's $\kappa$ by attribute. At $640 \times 640$ pixels from a single camera angle, shadows, asphalt patches, wet spots, and stitching blur fool both humans and vision models on potholes.
+To demonstrate the pipeline and establish its limits, we apply it to 9,997 Google Street View images sampled across 82 cities in six world regions \citep{sood2026mwstreetview}. The proof of concept establishes three results. First, prompt calibration and human auditing separate attributes that single-angle $640 \times 640$ frames support (markings, sidewalks, litter, and moderately cracks) from those they do not (potholes). Second, coding all 9,997 frames with \texttt{gemini-3.8-flash} via the Gemini Batch API completes with zero parse errors for \$9.17. Third, post-stratifying equal-city estimates to OpenStreetMap road tiers confirms large regional gaps in sidewalks and litter while showing how uneven Street View coverage shifts naive pooled averages and widens uncertainty in sparsely covered regions.
+
+\section{The AutoSense Pipeline}
+
+AutoSense separates sampling, coverage auditing, validation, inference, and estimation into five linked stages. Each stage relies on an established building block and addresses a specific failure mode of naive street-imagery studies.
+
+\begin{enumerate}
+  \item \textbf{Probability sampling frame.} Studies built on crowdsourced uploads or ad hoc route scrapes inherit contributor travel patterns \citep{hou2024streetscapes}. AutoSense starts from a stratified city draw on the Global Human Settlement Layer urban-center database \citep{schiavina2023ghsl}: 75 urban centers sampled uniformly across six world regions, supplemented by 23 comparison sites for 98 cities total \citep{sood2026mwstreetview}. Within each city polygon, \texttt{geo-sampling} draws 1,000 independent positions in proportion to eligible OpenStreetMap street and walking-route length \citep{sood2026geosampling}.
+  \item \textbf{Coverage and acquisition audit.} Street-level imagery platforms omit entire countries and under-photograph residential streets and footpaths \citep{quinn2019every,fan2025coverage}. Before downloading photographs, the pipeline queries Google's coordinate metadata lookup for every sampled point (98,000 lookups) and records panorama availability (\texttt{selected}, \texttt{matched\_reserve}, \texttt{no\_panorama}, \texttt{lookup\_error}) alongside each point's OpenStreetMap road class \citep{sood2026mwstreetview}. Missingness is therefore observed at both the city level and the road-class level.
+  \item \textbf{Human-audit validation gate.} Before coding at scale, AutoSense benchmarks the target model and prompt on an independent hand-coded sample from \citet{laohaprapanon2026streetsense} (302 Street View frames across Bangkok, Jakarta, and Lagos). Attributes that fail to reach usable inter-rater agreement are flagged as unmeasurable rather than reported as substantive rankings.
+  \item \textbf{Metered, schema-constrained batch inference.} Coding runs through the Gemini Batch API using \texttt{gemini-3.8-flash} with a strict JSON schema (\texttt{is\_road\_view}, \texttt{paved\_sidewalk}, \texttt{road\_markings} in \{\texttt{clear}, \texttt{not\_clear}, \texttt{none}\}, \texttt{litter}, \texttt{cracks}, \texttt{potholes}), low thinking budget, and chunked resumable JSONL submissions (\texttt{scripts/02\_run\_batch.py}). Every raw response is archived, and the release table stores only the eight model-generated columns keyed by \texttt{location\_id}, reading all geographic and sampling metadata directly from the upstream \texttt{mw\_streetview} repository. Source JPEGs, per-image SHA-256 digests, raw JSONL responses, and the prompt text are archived under restricted access on Zenodo \citep{sood2026zenodo}.
+  \item \textbf{Design-based post-stratification.} Naive pooled averages over downloaded images overweight cities that returned more panoramas and road classes that Google photographs more often. Using Thomas Lumley's \texttt{survey} package in R \citep{lumley2004survey,lumley2010complex}, AutoSense assigns equal base weight to each covered city in the 75-city regional lottery, clusters standard errors at the city (\texttt{sampling\_unit}) level, stratifies by region, and post-stratifies to the frozen OpenStreetMap road-tier margins (major road, local street, walking route) via \texttt{survey::postStratify()}.
+\end{enumerate}
+
+\section{Validation Gate}
+
+Before running the 82-city batch, we evaluated \texttt{gemini-3.8-flash} on all 302 manually audited frames in \citet{laohaprapanon2026streetsense} (\texttt{data/raw/ko/}). Prompt wording proved consequential: an initial prompt asking whether a frame showed ``at least one item'' of litter over-flagged 40.1\% of images ($\kappa = 0.40$ against the manual base rate of 15.6\%). Tightening the prompt (\path{prompts/road_attributes.txt}) to match the original questionnaire's threshold of ``noticeable litter'' and making road markings an explicit three-way choice raised litter agreement to $\kappa = 0.60$ at a total validation cost of \$0.53.
+
+Table~\ref{tab:validation} reports final agreement and Cohen's $\kappa$ across all five attributes. The model agrees closely with manual coding on clear road markings ($\kappa = 0.72$), paved sidewalks ($0.65$), and noticeable litter ($0.60$), with a modest positive level shift on markings and litter. Agreement drops to $0.40$ on surface cracks and $0.18$ on potholes. As \citet{laohaprapanon2026streetsense} also find for human crowdsourcing and Vision-Language Models on the same archive, single-angle $640 \times 640$ Street View frames cannot separate potholes from shadows, asphalt patches, wet spots, and stitching blur. The validation gate therefore admits sidewalks, road markings, litter, and cracks to the substantive analysis while treating pothole flags as unreliable at this resolution.
 
 \input{../tabs/validation.tex}
 
-\section{Post-stratified regional estimates and coverage}
+\section{Proof of Concept: 75 Randomly Sampled Cities}
 
-Table~\ref{tab:regional_poststrat} and Figure~\ref{fig:regional_poststrat} report equal-city estimates for the 75-city regional lottery post-stratified to OpenStreetMap road tiers (major road, local street, walking route) using \texttt{survey::postStratify()} with city-clustered standard errors. Figure~\ref{fig:coverage_tiers} contrasts Street View coverage and sidewalk shares across road tiers within each region. Unweighted pooled shares across all 82 cities (including the 25 non-lottery sites) appear in Table~\ref{tab:regional_shares}. All 9,997 source JPEGs, per-image SHA-256 manifests, raw Gemini Batch API responses, coded attributes, and the prompt text are archived under restricted access at \href{https://doi.org/10.5281/zenodo.25768739}{doi:10.5281/zenodo.25768739}.
+Running \texttt{scripts/02\_run\_batch.py} across all 9,997 images in \texttt{mw\_streetview} completed with zero errors at a total batch cost of \$9.17 (\$0.00092 per image). The model flagged 481 frames as non-road views (indoor panoramas, obstructed lenses, or blank imagery), leaving 9,516 usable road views across 82 cities, of which 6,504 views fall in the 57 covered cities of the 75-city regional lottery.
+
+\subsection{Coverage and Between-City Selection}
+
+Google Street View returned panoramas for 79.6\% of sampled OpenStreetMap points in the Americas (12 of 12 drawn cities), 74.7\% in Europe and Central Asia (11 of 12), and 70.9\% in South Asia (13 of 13), compared with 40.8\% in East Asia and Pacific (8 of 13), 18.9\% in Sub-Saharan Africa (6 of 13), and 12.2\% in MENA and Pakistan (7 of 12). Table~\ref{tab:city_coverage_balance} compares the 57 covered lottery cities against the 18 uncovered cities. Uncovered cities have roughly half the median population (74.5 thousand versus 129.5 thousand) and nearly four times shorter mapped OpenStreetMap road networks (88.3 km versus 336.1 km), reflecting both regulatory or conflict exclusions (such as China, Iran, Syria, Yemen, and Myanmar) and smaller, less-mapped urban centers in Ethiopia, the Democratic Republic of the Congo, and Mozambique.
+
+\input{../tabs/city_coverage_balance.tex}
+
+\subsection{Post-Stratified Regional Estimates}
+
+Table~\ref{tab:regional_poststrat} and Figure~\ref{fig:regional_poststrat} present equal-city estimates for the 75-city regional lottery post-stratified to OpenStreetMap road tiers using \texttt{survey::postStratify()}, alongside city-clustered standard errors. Figure~\ref{fig:regional_poststrat} also plots equal-city raw shares so the reader can see directly where post-stratification moves an estimate.
 
 \input{../tabs/regional_poststrat.tex}
 
@@ -62,12 +92,39 @@ Table~\ref{tab:regional_poststrat} and Figure~\ref{fig:regional_poststrat} repor
 \label{fig:regional_poststrat}
 \end{figure}
 
+Three patterns stand out. First, paved sidewalks separate world regions sharply: 70.0\% (SE 3.8) of streets in the Americas and 60.5\% (SE 7.2) in Europe and Central Asia have visible paved sidewalks, compared with 16.3\% (SE 7.5) in Sub-Saharan Africa and 3.1\% (SE 0.8) in South Asia. Comparing Table~\ref{tab:regional_poststrat} against the unweighted 82-city pooled shares in Appendix Table~\ref{tab:regional_shares} shows why sampling design matters: in South Asia, pooled sidewalks are 6.9\% because four large non-lottery Indian anchor cities raise the average, whereas the 13 randomly drawn South Asian lottery cities average 3.1\%. In MENA and Pakistan, equal-city weighting lowers sidewalks from 52.7\% pooled to 30.2\% (SE 14.4) once one or two heavily photographed cities stop dominating the image count.
+
+Second, noticeable litter runs in the opposite direction, from 3.4\% (SE 1.6) in Europe and Central Asia and 7.2\% (SE 3.6) in East Asia and Pacific to 21.1\% (SE 4.6) in Sub-Saharan Africa and 33.8\% (SE 3.8) in South Asia. Clear road markings peak in Europe and Central Asia (33.2\%, SE 4.1) and East Asia and Pacific (27.4\%, SE 4.8) and fall to 8.7\% (SE 6.4) in Sub-Saharan Africa and 13.4\% (SE 2.9) in South Asia. Surface cracks are highest in the Americas (42.2\%, SE 7.0) and Europe and Central Asia (32.5\%, SE 6.8), where paved asphalt roads make up a larger share of the network than in Sub-Saharan Africa (10.6\%, SE 3.6) or South Asia (14.0\%, SE 0.9).
+
+Third, Figure~\ref{fig:coverage_tiers} decomposes both Street View coverage (left panel) and paved sidewalk shares (right panel) by OpenStreetMap road tier within each region. Coverage is consistently higher on major roads than on local streets in low-coverage regions, yet even restricting to major roads alone, paved sidewalks remain rare in South Asia and Sub-Saharan Africa relative to the Americas and Europe. The regional gap is therefore not an artifact of road-class mix.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{../figs/coverage_and_road_tiers.pdf}
 \caption{Google Street View coverage across all 75,000 regional-lottery OpenStreetMap points (left) and paved sidewalk shares among usable views (right), disaggregated by OpenStreetMap road tier.}
 \label{fig:coverage_tiers}
 \end{figure}
+
+\section{Limits and Scope Conditions}
+
+Four limits govern how these estimates should be interpreted and how the pipeline should be reused.
+
+First, \textbf{between-city non-coverage cannot be repaired by post-stratification.} Post-stratifying on OpenStreetMap road tiers corrects within-city road-class imbalance among the 57 covered lottery cities, not the absence of imagery in the 18 uncovered cities. Estimates in Table~\ref{tab:regional_poststrat} describe covered urban centers in each region; in Sub-Saharan Africa (6 of 13 cities) and MENA and Pakistan (7 of 12), city-level selection remains a first-order source of uncertainty.
+
+Second, \textbf{validation domain transfer is untested outside the audit cities.} The 302-image manual audit comes from Bangkok, Jakarta, and Lagos in 2018 Street View imagery, whereas the 82-city batch spans six regions and more recent panoramas. Regional differences in architecture, signage, and lighting could shift model calibration in Europe, the Americas, or South Asia; extending the human audit to a stratified multi-region sample is the natural next check.
+
+Third, \textbf{single-angle $640 \times 640$ frames restrict what is observable.} Sidewalks and lane markings are large, high-contrast features that survive compression and single-heading framing. Fine surface defects such as potholes do not ($\kappa = 0.18$), and even for sidewalks the indicator records visibility in a frame (including blocked sidewalks) rather than physical usability or accessibility.
+
+Fourth, \textbf{licensing restricts image redistribution.} The coded attribute table, raw model responses, prompt, and code are publicly reproducible, while the 9,997 source JPEGs are archived under restricted access \citep{sood2026zenodo} in accordance with Google Maps Platform terms and privacy considerations. Researchers with authorized imagery can reuse the full pipeline for roughly \$1 per 1,000 frames, provided every new attribute passes an independent human audit before scaling.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+\section{Pooled 82-City Unweighted Shares}
+
+Table~\ref{tab:regional_shares} reports unweighted pooled shares across all 9,516 usable road views in the full 82-city dataset (the 57 covered regional-lottery cities plus 25 non-lottery comparison sites from \citealp{sood2026mwstreetview}).
 
 \input{../tabs/regional_shares.tex}
 
