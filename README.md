@@ -44,6 +44,7 @@ Run tests and linting offline from the repository root:
 
 ```sh
 uv sync --locked --python 3.13
+uv run --no-sync make tables
 uv run --no-sync make check
 ```
 

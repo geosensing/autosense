@@ -68,3 +68,16 @@ def test_prompt_present():
     text = PROMPT_PATH.read_text(encoding="utf-8").strip()
     assert len(text) > 100
     assert "road_markings" in text
+
+
+def test_generated_tables_present():
+    val = pd.read_csv(REPO / "tabs" / "validation.csv")
+    reg = pd.read_csv(REPO / "tabs" / "regional_shares.csv")
+    assert len(val) == 5
+    assert len(reg) == 7
+    assert (
+        int(reg.loc[reg["region"] == "All usable road views", "usable_views"].iloc[0])
+        == 9516
+    )
+    assert (REPO / "tabs" / "validation.tex").is_file()
+    assert (REPO / "tabs" / "regional_shares.tex").is_file()

@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\centering
+\caption{Validation of \texttt{gemini-3.8-flash} against the 302-image manual audit}
+\label{tab:validation}
+\begin{tabular}{lrrrr}
+\toprule
+Attribute & Agreement (\%) & Cohen's $\kappa$ & Manual (\%) & Model (\%) \\
+\midrule
+Clear road markings & 86.8 & 0.72 & 31.8 & 42.4 \\
+Paved sidewalk & 82.8 & 0.65 & 45.7 & 48.3 \\
+Noticeable litter & 87.4 & 0.60 & 15.6 & 23.5 \\
+Surface cracks & 81.5 & 0.40 & 16.9 & 21.5 \\
+Potholes & 92.4 & 0.18 & 7.6 & 2.0 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize\emph{Note:} $N = 302$ Google Street View frames audited by hand in Bangkok, Jakarta, and Lagos (\texttt{streetsense/data/raw/ko/}). Model predictions use \texttt{prompts/road\_attributes.txt}.
+\end{table}

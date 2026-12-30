@@ -25,6 +25,7 @@
 \color{fgcolor}
 
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{microtype}
 \usepackage[authoryear,round]{natbib}
 \usepackage[colorlinks=true,allcolors=blue]{hyperref}
@@ -44,8 +45,12 @@ Across 9,516 usable Google Street View road frames in 82 cities and 6 world regi
 
 \section{Validation and Data}
 
-Before coding the 82-city sample, we validated \texttt{gemini-3.8-flash} (\texttt{prompts/road\_attributes.txt}) on the 302-image manual audit from \texttt{streetsense} (Bangkok, Jakarta, and Lagos). The model achieved Cohen's $\kappa = 0.72$ on clear road markings, $0.65$ on paved sidewalks, $0.60$ on noticeable litter, $0.40$ on surface cracks, and $0.18$ on potholes. At $640 \times 640$ pixels from a single camera angle, shadows, asphalt patches, wet spots, and stitching blur fool both humans and vision models on potholes.
+Before coding the 82-city sample, we validated \texttt{gemini-3.8-flash} (\texttt{prompts/road\_attributes.txt}) on the 302-image manual audit from \texttt{streetsense} (Bangkok, Jakarta, and Lagos). Table~\ref{tab:validation} reports agreement and Cohen's $\kappa$ by attribute. At $640 \times 640$ pixels from a single camera angle, shadows, asphalt patches, wet spots, and stitching blur fool both humans and vision models on potholes.
 
-All 9,997 source JPEGs, per-image SHA-256 manifests, raw Gemini Batch API responses, coded attributes, and the prompt text are archived under restricted access at \href{https://doi.org/10.5281/zenodo.25768739}{doi:10.5281/zenodo.25768739}. Every coded row joins 1-to-1 on \texttt{location\_id} to \texttt{mw\_streetview}, enabling OpenStreetMap road-class weighting and coverage sensitivity bounds in the next stage of analysis.
+\input{../tabs/validation.tex}
+
+Table~\ref{tab:regional_shares} summarizes unweighted attribute shares across the 9,516 usable road views in 82 cities, joined 1-to-1 on \texttt{location\_id} to \texttt{mw\_streetview}. All 9,997 source JPEGs, per-image SHA-256 manifests, raw Gemini Batch API responses, coded attributes, and the prompt text are archived under restricted access at \href{https://doi.org/10.5281/zenodo.25768739}{doi:10.5281/zenodo.25768739}.
+
+\input{../tabs/regional_shares.tex}
 
 \end{document}

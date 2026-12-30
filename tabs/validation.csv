@@ -1,0 +1,6 @@
+attribute,n,agreement_pct,kappa,manual_pct,model_pct
+Clear road markings,302,86.8,0.72,31.8,42.4
+Paved sidewalk,302,82.8,0.65,45.7,48.3
+Noticeable litter,302,87.4,0.6,15.6,23.5
+Surface cracks,302,81.5,0.4,16.9,21.5
+Potholes,302,92.4,0.18,7.6,2.0

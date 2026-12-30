@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\caption{Unweighted road-attribute shares across 9,516 usable Street View frames in 82 cities}
+\label{tab:regional_shares}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Region & Usable views & Sidewalk (\%) & Clear markings (\%) & Litter (\%) & Cracks (\%) & Potholes (\%) \\
+\midrule
+Europe \& Central Asia & 2,303 & 70.2 & 39.8 & 3.5 & 25.3 & 0.3 \\
+Americas & 2,198 & 69.2 & 26.3 & 10.4 & 41.6 & 0.4 \\
+Middle East, North Africa, Afghanistan \& Pakistan & 744 & 52.7 & 23.4 & 17.2 & 34.8 & 2.0 \\
+East Asia \& Pacific & 1,333 & 22.7 & 31.0 & 9.5 & 24.4 & 1.5 \\
+Sub-Saharan Africa & 695 & 10.1 & 8.9 & 23.9 & 11.1 & 3.0 \\
+South Asia & 2,243 & 6.9 & 14.4 & 35.4 & 16.3 & 2.3 \\
+\midrule
+All usable road views & 9,516 & 42.6 & 25.9 & 16.0 & 26.5 & 1.3 \\
+\bottomrule
+\end{tabular}%
+}
+\par\smallskip\footnotesize\emph{Note:} Unweighted shares among $N = 9{,}516$ usable road views out of 9,997 Google Street View images (481 non-road views excluded) joined 1-to-1 on \texttt{location\_id} to \texttt{mw\_streetview/data/locations.csv.gz}.
+\end{table}
