@@ -17,7 +17,7 @@ from skimage.feature import hog
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold, LeaveOneGroupOut
 
-from labels import BIKE, bike_labels
+from autosense.labels import BIKE, bike_labels
 
 PROMPT = (
     "Is there a visible paved sidewalk beside the road for pedestrians, "
@@ -174,7 +174,7 @@ def run(cache, vlm, model_id=MODEL, root=None):
         data.loc[test, "constant"] = data.y.iloc[train].mean()
     data.to_csv(cache / "predictions.csv", index=False)
     if root:
-        from analysis import metrics
+        from autosense.analysis import metrics
 
         stats = [
             dict(city=c, model=m, **metrics(group.y, group[m]))

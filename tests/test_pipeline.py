@@ -2,10 +2,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from analysis import cluster_error, metrics
-from field import reconcile
-from labels import answers
-from sampling import BLOCKS, draw, standardize, targets
+from autosense.analysis import cluster_error, metrics
+from autosense.field import reconcile
+from autosense.labels import answers
+from autosense.sampling import BLOCKS, draw, standardize, targets
 
 
 def roads():
@@ -91,7 +91,7 @@ def test_abstain():
 
 
 def test_street_signals():
-    from analysis import street
+    from autosense.analysis import street
 
     v, s, c = street()
     assert len(v) == 1942 and len(s) == 4500 and c.has_coverage.sum() == 3551
@@ -100,7 +100,7 @@ def test_street_signals():
 
 
 def test_explicit():
-    from analysis import bike
+    from autosense.analysis import bike
 
     m = bike("Mumbai")
     assert len(m) == 2809 and m.y.count() == 1902
@@ -110,7 +110,7 @@ def test_explicit():
 
 
 def test_join_blank():
-    from vision import matched
+    from autosense.vision import matched
 
     sample = [(digest, row.y) for digest, _, row in matched()]
     assert len(sample) == len(dict(sample)) == 75

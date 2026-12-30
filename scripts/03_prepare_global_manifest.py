@@ -5,7 +5,7 @@ city, region, OSM road class, sampling weights, pedestrian counts, and local
 JPEG paths (offline; zero API calls).
 
 Outputs:
-    global_streetview/data/mw_manifest.csv.gz
+    data/build/global_streetview_manifest.csv.gz
 """
 
 from __future__ import annotations
@@ -18,11 +18,11 @@ import pandas as pd
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 LOGGER = logging.getLogger(__name__)
 
-HERE = Path(__file__).resolve().parent
-GEOSENSING = HERE.parents[1]
+REPO = Path(__file__).resolve().parents[1]
+GEOSENSING = REPO.parent
 MW_DATA = GEOSENSING / "mw_streetview" / "data"
 IMG_DIR = GEOSENSING / "streetsight" / "data" / "cities" / "google_images" / "images"
-OUT_PATH = HERE / "data" / "mw_manifest.csv.gz"
+OUT_PATH = REPO / "data" / "build" / "global_streetview_manifest.csv.gz"
 
 
 def main() -> None:

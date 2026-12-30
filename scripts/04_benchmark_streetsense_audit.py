@@ -28,10 +28,10 @@ import pandas as pd
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 LOGGER = logging.getLogger(__name__)
 
-HERE = Path(__file__).resolve().parent
-GEOSENSING = HERE.parents[1]
+REPO = Path(__file__).resolve().parents[1]
+GEOSENSING = REPO.parent
 STREETSENSE = GEOSENSING / "streetsense"
-PROMPT = (HERE / "prompts" / "road_attributes.txt").read_text(encoding="utf-8").strip()
+PROMPT = (REPO / "prompts" / "road_attributes.txt").read_text(encoding="utf-8").strip()
 
 # Standard USD per 1M tokens (input, output)
 PRICING = {
@@ -246,7 +246,7 @@ def main() -> None:
     parser.add_argument("--cap-usd", type=float, required=True)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument(
-        "--prompt", type=Path, default=HERE / "prompts" / "road_attributes.txt"
+        "--prompt", type=Path, default=REPO / "prompts" / "road_attributes.txt"
     )
     parser.add_argument("--tag", type=str, default="")
     args = parser.parse_args()
@@ -255,10 +255,11 @@ def main() -> None:
     kim = load_kim_audit()
     target = select_pilot(kim) if args.stage == "pilot" else kim
 
-    out_dir = HERE / "outputs"
+    out_dir = REPO / "data" / "extracted"
     out_dir.mkdir(parents=True, exist_ok=True)
+    model_slug = args.model.replace("-", "_").replace(".", "_")
     suffix = f"_{args.tag}" if args.tag else ""
-    out_path = out_dir / f"kim_{args.model}{suffix}.jsonl"
+    out_path = out_dir / f"streetsense_audit_{model_slug}{suffix}.jsonl"
 
     done: set[str] = set()
     spent = 0.0

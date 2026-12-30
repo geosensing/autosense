@@ -8,10 +8,19 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import OneHotEncoder
 
-from labels import BIKE, LABELS, bike_labels, exports, verify_views
-from sampling import BLOCKS, CITIES, KEY, ROADS, ROOT, frame, standardize, targets
+from autosense.labels import BIKE, LABELS, bike_labels, exports, verify_views
+from autosense.sampling import (
+    BLOCKS,
+    CITIES,
+    KEY,
+    ROADS,
+    ROOT,
+    frame,
+    standardize,
+    targets,
+)
 
-OUT = Path("results")
+OUT = Path("tabs")
 YEARS = (2021, 2022, 2024, 2025)
 
 

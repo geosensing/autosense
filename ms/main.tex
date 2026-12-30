@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{texgyrepagella-regular.otf}[
+  BoldFont=texgyrepagella-bold.otf,
+  ItalicFont=texgyrepagella-italic.otf,
+  BoldItalicFont=texgyrepagella-bolditalic.otf,
+]
+\setsansfont{texgyreheros-regular.otf}[
+  BoldFont=texgyreheros-bold.otf,
+  ItalicFont=texgyreheros-italic.otf,
+  BoldItalicFont=texgyreheros-bolditalic.otf,
+]
+\setmonofont{texgyrecursor-regular.otf}[
+  BoldFont=texgyrecursor-bold.otf,
+  ItalicFont=texgyrecursor-italic.otf,
+  BoldItalicFont=texgyrecursor-bolditalic.otf,
+]
+\setmathfont{texgyrepagella-math.otf}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor}
+\definecolor{fgcolor}{HTML}{333333}
+\color{fgcolor}
+
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+
+\title{AutoSense: Measuring Street Infrastructure from Street-Level Imagery}
+\author{Working draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\section{Design notes: visible paved sidewalk pilot}
+
+This retrospective pilot narrows the question to a single observable attribute: what fraction of street-level views show a paved sidewalk, including a blocked one? Blank and obscured views are coded as unknown. This measures visibility in a frame, not walkability or accessibility. Both sources and aggregate label frequencies were inspected before modeling.
+
+\begin{enumerate}
+  \item Target an equal draw of a frozen OpenStreetMap segment midpoint, a specified time slot, and a viewing direction. Average directions within a site before combining sites. StreetSight supplies five road classes and no segment length, so target weights are segment counts times explicit time shares. For historical StreetSight, weight capture years 2021, 2022, 2024, and 2025 equally. For Bikecam, weight the 08--11, 12--15, and 16--19 local blocks equally. Keep platforms separate. Do not make contemporary or hourly inferences from panorama capture dates.
+  \item Treat labeled sites as representative of other sites in the same road-class and time cell only as a descriptive standardization. Report missing cells, response rates, and sensitivity bounds setting missing labels to zero or one. Do not impute unobserved cells from neighboring years. These assumptions cannot recover route selection, omitted streets, shifted panoramas, or camera direction.
+  \item Verify exact keys, target totals, and independent hand calculations. Compare constant prevalence against a fixed visual classifier and zero-shot local vision-language models (SmolVLM 500M and Qwen2.5-VL 3B) on matched Mumbai Bikecam frames, splitting by video before fitting. Report sensitivity, specificity, abstentions, prevalence error, and Brier score. Test road-and-hour transfer across held-out cities. Do not substitute model predictions for human labels in the headline estimates.
+\end{enumerate}
+
+After SmolVLM called all 99 frames positive, we added an exploratory zero-shot run with Qwen2.5-VL using the same prompt and image preprocessing. Those 99 cases cannot serve as an independent confirmation set for model selection.
+
+\section{Global Street View coding (82 cities)}
+
+Extending automated coding to the 9,997 Google Street View frames sampled across 82 cities in \texttt{mw\_streetview}, we validated \texttt{gemini-3.8-flash} against the 302-image manual audit from \texttt{streetsense} (\texttt{prompts/road\_attributes.txt}). The model achieved Cohen's $\kappa = 0.72$ on clear road markings, $0.65$ on paved sidewalks, $0.60$ on noticeable litter, $0.40$ on surface cracks, and $0.18$ on potholes. Across 9,516 usable road views, unweighted paved-sidewalk shares range from 70.2\% in Europe and Central Asia and 69.2\% in the Americas to 10.1\% in Sub-Saharan Africa and 6.9\% in South Asia, while noticeable litter ranges from 3.5\% in Europe and Central Asia to 35.4\% in South Asia. The 9,997 source JPEGs, per-image SHA-256 manifest, raw Gemini Batch responses, and joined attribute table are archived under restricted access at \href{https://doi.org/10.5281/zenodo.25768739}{doi:10.5281/zenodo.25768739}.
+
+\end{document}

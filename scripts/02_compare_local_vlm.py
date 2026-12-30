@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from analysis import metrics
+from autosense.analysis import metrics
 
 
 def compare():
@@ -26,8 +26,8 @@ def compare():
                 **metrics(joined.y, joined[name]),
             )
         )
-    Path("results").mkdir(exist_ok=True)
-    pd.DataFrame(rows).to_csv("results/vision.csv", index=False)
+    Path("tabs").mkdir(exist_ok=True)
+    pd.DataFrame(rows).to_csv("tabs/vision.csv", index=False)
 
 
 if __name__ == "__main__":

@@ -28,14 +28,14 @@ import pandas as pd
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 LOGGER = logging.getLogger(__name__)
 
-HERE = Path(__file__).resolve().parent
-GEOSENSING = HERE.parents[1]
+REPO = Path(__file__).resolve().parents[1]
+GEOSENSING = REPO.parent
 IMG_DIR = GEOSENSING / "streetsight" / "data" / "cities" / "google_images" / "images"
-MANIFEST_PATH = HERE / "data" / "mw_manifest.csv.gz"
-PROMPT_PATH = HERE / "prompts" / "road_attributes_v2.txt"
-OUT_DIR = HERE / "outputs"
-STATE_PATH = OUT_DIR / "mw_batch_state.json"
-RESULTS_PATH = OUT_DIR / "mw_gemini_3_8_flash_v2.jsonl"
+MANIFEST_PATH = REPO / "data" / "build" / "global_streetview_manifest.csv.gz"
+PROMPT_PATH = REPO / "prompts" / "road_attributes.txt"
+OUT_DIR = REPO / "data" / "extracted"
+STATE_PATH = REPO / "work" / "global_batch_state.json"
+RESULTS_PATH = OUT_DIR / "global_streetview_gemini.jsonl"
 
 MODEL = "gemini-3.8-flash"
 BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
@@ -78,7 +78,7 @@ def load_state() -> dict:
 
 
 def save_state(state: dict) -> None:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
     tmp = STATE_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     tmp.replace(STATE_PATH)

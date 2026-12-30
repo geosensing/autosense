@@ -15,4 +15,11 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 *.gguf
-global_streetview/outputs/mw_batch_state.json
+ms/*.aux
+ms/*.bbl
+ms/*.blg
+ms/*.fdb_latexmk
+ms/*.fls
+ms/*.log
+ms/*.out
+ms/*.synctex.gz

@@ -8,9 +8,9 @@ import numpy as np
 import pandas as pd
 from PIL import Image, ImageOps
 
-from analysis import metrics
-from sampling import BLOCKS, CITIES, KEY, frame, standardize, targets
-from vision import MODEL, annotate
+from autosense.analysis import metrics
+from autosense.sampling import BLOCKS, CITIES, KEY, frame, standardize, targets
+from autosense.vision import MODEL, annotate
 
 
 def reconcile(plan, observed, roads):
