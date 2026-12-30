@@ -1,13 +1,7 @@
-.PHONY: check analysis
-
-PYTHONPATH := src
+.PHONY: check
 
 check:
-	black --check src scripts tests
-	isort --check-only src scripts tests
-	flake8 src scripts tests
+	black --check scripts tests
+	isort --check-only scripts tests
+	flake8 scripts tests
 	python -m pytest -q
-
-analysis:
-	PYTHONPATH=$(PYTHONPATH) python scripts/01_analyze_india_sidewalks.py
-	PYTHONPATH=$(PYTHONPATH) python -m autosense.vision --cache work/local

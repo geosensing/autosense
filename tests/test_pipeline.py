@@ -1,117 +1,61 @@
-import numpy as np
+"""Tests for the 82-city global Street View dataset and audit outputs."""
+
+import gzip
+import json
+from pathlib import Path
+
 import pandas as pd
-import pytest
 
-from autosense.analysis import cluster_error, metrics
-from autosense.field import reconcile
-from autosense.labels import answers
-from autosense.sampling import BLOCKS, draw, standardize, targets
-
-
-def roads():
-    return pd.DataFrame(
-        dict(
-            road=["primary"] * 3 + ["secondary"],
-            segment_id=range(4),
-            osm_id=range(4),
-            lat=[1.0] * 4,
-            lon=[2.0] * 4,
-        )
-    )
+REPO = Path(__file__).resolve().parents[1]
+RELEASE_PATH = REPO / "data" / "release" / "global_streetview_road_attributes.csv.gz"
+AUDIT_PATH = REPO / "data" / "extracted" / "streetsense_audit_gemini_3_8_flash.jsonl"
+BATCH_RAW_PATH = REPO / "data" / "extracted" / "global_streetview_gemini.jsonl.gz"
+PROMPT_PATH = REPO / "prompts" / "road_attributes.txt"
 
 
-def test_missing():
-    grid = targets(roads(), ["am"])
-    obs = pd.DataFrame(
-        dict(road=["primary"] * 3, slot=["am"] * 3, site=[0, 0, 1], y=[1.0, 1.0, 0.0])
-    )
-    _, s = standardize(obs, grid)
-    assert s["supported_mass"] == 0.75
-    assert s["supported_rate"] == 0.5
-    assert np.isnan(s["standardized"])
-    assert s["missing_zero"] == 0.375 and s["missing_one"] == 0.625
-    obs.loc[0, "y"] = 3
-    with pytest.raises(ValueError):
-        standardize(obs, grid)
+def test_release_table_schema_and_counts():
+    df = pd.read_csv(RELEASE_PATH)
+    assert len(df) == 9997
+    assert df["location_id"].is_unique
+    assert df["city"].nunique() == 82
+    assert df["region"].nunique() == 6
+    assert "image_path" not in df.columns
+    assert set(df["road_markings"].dropna()) <= {"clear", "not_clear", "none"}
+    assert int(df["is_road_view"].sum()) == 9516
 
 
-def test_draw():
-    p = draw(roads(), "Mumbai", 1, 11)
-    assert p.equals(draw(roads(), "Mumbai", 1, 11))
-    assert p.id.nunique() == 6
-    assert p.groupby("slot").size().to_dict() == dict.fromkeys(BLOCKS, 2)
-    assert p.loc[p.road == "primary", "pi"].eq(1 / 3).all()
-    with pytest.raises(ValueError):
-        draw(roads(), "Mumbai", 2, 11)
+def test_extracted_batch_jsonl_matches_release():
+    ids = set()
+    with gzip.open(BATCH_RAW_PATH, "rt", encoding="utf-8") as fh:
+        for line in fh:
+            if line.strip():
+                ids.add(json.loads(line)["location_id"])
+    df = pd.read_csv(RELEASE_PATH, usecols=["location_id"])
+    assert ids == set(df["location_id"])
 
 
-def test_capture():
-    p = draw(roads(), "Mumbai", 1, 11)
-    obs = p[["id", "heading"]].assign(
-        hour=p.slot.str[:2].astype(int), image=None, y=p.road.eq("primary").astype(int)
-    )
-    d, g = reconcile(p, obs, roads())
-    assert standardize(d, g)[1]["standardized"] == pytest.approx(0.75)
-    d, g = reconcile(p, obs.iloc[:-1], roads())
-    assert np.isnan(standardize(d, g)[1]["standardized"])
-    with pytest.raises(ValueError):
-        reconcile(p, obs.assign(hour=23), roads())
-    with pytest.raises(ValueError):
-        reconcile(p, obs.assign(heading=45), roads())
-    with pytest.raises(ValueError):
-        reconcile(p.assign(pi=0.99), obs, roads())
-
-
-def test_annotation():
-    q = {"from_name": "footpath", "value": {"taxonomy": [["No sidewalk"]]}}
-    tasks = [
-        {"id": 1, "annotations": [{"id": 2, "result": []}, {"id": 3, "result": [q]}]}
+def test_audit_benchmark_output_complete():
+    rows = [
+        json.loads(line)
+        for line in AUDIT_PATH.read_text(encoding="utf-8").splitlines()
+        if line.strip()
     ]
-    assert list(answers(tasks)) == [(1, 2, None), (1, 3, "No sidewalk")]
+    assert len(rows) == 302
+    required = {
+        "url_img0",
+        "is_road_view",
+        "paved_sidewalk",
+        "road_markings",
+        "litter",
+        "cracks",
+        "potholes",
+    }
+    for row in rows:
+        assert required <= set(row.keys())
+        assert row["road_markings"] in {"clear", "not_clear", "none"}
 
 
-def test_se():
-    d = pd.DataFrame(
-        dict(
-            y=[1.0, 1.0, 0.0, 0.0],
-            site=[1, 2, 3, 4],
-            cluster=["a", "a", "b", "b"],
-            road="primary",
-            slot="am",
-        )
-    )
-    cells, _ = standardize(d, targets(roads().iloc[:3], ["am"]))
-    assert cluster_error(d, cells) == (2, 0.5)
-    assert np.isnan(cluster_error(d.assign(cluster="one"), cells)[1])
-
-
-def test_abstain():
-    s = metrics(pd.Series([0, 1, 1]), pd.Series([0.0, 1.0, np.nan]))
-    assert s["scored"] == 2 and s["abstain"] == 1 and s["brier"] == 0
-
-
-def test_street_signals():
-    from autosense.analysis import street
-
-    v, s, c = street()
-    assert len(v) == 1942 and len(s) == 4500 and c.has_coverage.sum() == 3551
-    assert v.y.sum() == 621 and v.y.count() == 1589
-    assert v.site.nunique() == 1435
-
-
-def test_explicit():
-    from autosense.analysis import bike
-
-    m = bike("Mumbai")
-    assert len(m) == 2809 and m.y.count() == 1902
-    assert m.answer.isna().sum() == 900
-    assert m.y[m.answer.isna()].isna().all()
-    assert m.y.sum() == 1453
-
-
-def test_join_blank():
-    from autosense.vision import matched
-
-    sample = [(digest, row.y) for digest, _, row in matched()]
-    assert len(sample) == len(dict(sample)) == 75
-    assert sum(dict(sample).values()) == 55
+def test_prompt_present():
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+    assert len(text) > 100
+    assert "road_markings" in text
