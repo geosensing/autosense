@@ -97,7 +97,7 @@ def write_validation_tex(df: pd.DataFrame, path: Path) -> None:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{Validation of \texttt{gemini-3.8-flash} against the "
+        r"\caption{Validation of Gemini 3.8 Flash against the "
         r"302-image manual audit}",
         r"\label{tab:validation}",
         r"\begin{tabular}{lrrrr}",
@@ -117,8 +117,7 @@ def write_validation_tex(df: pd.DataFrame, path: Path) -> None:
             r"\end{tabular}",
             r"\par\smallskip\footnotesize\emph{Note:} $N = 302$ Google Street "
             r"View frames audited by hand in Bangkok, Jakarta, and Lagos "
-            r"(\texttt{streetsense/data/raw/ko/}). Model predictions use "
-            r"\texttt{prompts/road\_attributes.txt}.",
+            r"(Laohaprapanon and Sood, 2026).",
             r"\end{table}",
         ]
     )
@@ -187,9 +186,7 @@ def write_regional_tex(df: pd.DataFrame, path: Path) -> None:
             r"}",
             r"\par\smallskip\footnotesize\emph{Note:} Unweighted shares among "
             r"$N = 9{,}516$ usable road views out of 9,997 Google Street View "
-            r"images (481 non-road views excluded) joined 1-to-1 on "
-            r"\texttt{location\_id} to "
-            r"\texttt{mw\_streetview/data/locations.csv.gz}.",
+            r"images across 82 cities (481 non-road views excluded).",
             r"\end{table}",
         ]
     )

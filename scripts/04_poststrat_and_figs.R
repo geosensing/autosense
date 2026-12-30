@@ -242,7 +242,7 @@ tex_lines <- c(
   "\\bottomrule",
   "\\end{tabular}%",
   "}",
-  "\\par\\smallskip\\footnotesize\\emph{Note:} Estimates use \\texttt{survey::postStratify()} on OpenStreetMap road tiers (major road, local street, walking route) across covered cities in the 75-city regional lottery ($N = 6{,}504$ usable road views across 57 covered cities). Each covered city receives equal base weight; city-clustered Taylor-linearization standard errors are in parentheses. Cities column shows covered / drawn cities; Cov. (\\%) is the share of all 1,000 sampled OSM points per drawn city with a Google Street View panorama.",
+  "\\par\\smallskip\\footnotesize\\emph{Note:} Estimates post-stratify equal-city base weights to OpenStreetMap road tiers (major road, local street, walking route) across the 57 covered cities in the 75-city regional lottery ($N = 6{,}504$ usable road views). City-clustered Taylor-linearization standard errors are in parentheses. Cities shows covered over drawn cities; Cov. (\\%) is the share of all 1,000 sampled OpenStreetMap points per drawn city with a Google Street View panorama.",
   "\\end{table}"
 )
 writeLines(tex_lines, file.path(tabs_dir, "regional_poststrat.tex"))
@@ -366,7 +366,7 @@ bal_lines <- c(
   bal_lines,
   "\\bottomrule",
   "\\end{tabular}",
-  "\\par\\smallskip\\footnotesize\\emph{Note:} Compares the 57 regional-lottery cities with usable Street View frames against the 18 lottery cities with none, using GHSL 2025 population and frozen OpenStreetMap eligible road length from \\texttt{mw\\_streetview/data/cities.csv}.",
+  "\\par\\smallskip\\footnotesize\\emph{Note:} Compares the 57 regional-lottery cities with usable Street View frames against the 18 lottery cities with none, using Global Human Settlement Layer 2025 population and frozen OpenStreetMap eligible road length.",
   "\\end{table}"
 )
 writeLines(bal_lines, file.path(tabs_dir, "city_coverage_balance.tex"))
