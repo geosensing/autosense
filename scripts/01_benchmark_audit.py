@@ -1,12 +1,11 @@
-"""benchmark_kim.py
+"""01_benchmark_audit.py
 
-Benchmark vision models (Gemini / OpenAI) on Kim's 300-image manual audit from
-streetsense, enforcing a strict spending cap and per-image JSONL checkpointing.
+Benchmark gemini-3.8-flash on Kim's 302-image manual audit from streetsense,
+enforcing a strict spending cap and per-image JSONL checkpointing.
 
 Usage:
-    python benchmark_kim.py --model gemini-3.5-flash-lite --stage pilot --cap-usd 0.25
-    python benchmark_kim.py --model gemini-3.5-flash-lite --stage full --cap-usd 2.00
-    python benchmark_kim.py --model gpt-5-mini --stage pilot --cap-usd 0.25
+    python scripts/01_benchmark_audit.py --stage pilot --cap-usd 0.25
+    python scripts/01_benchmark_audit.py --stage full --cap-usd 2.00
 """
 
 from __future__ import annotations
@@ -33,14 +32,10 @@ GEOSENSING = REPO.parent
 STREETSENSE = GEOSENSING / "streetsense"
 PROMPT = (REPO / "prompts" / "road_attributes.txt").read_text(encoding="utf-8").strip()
 
+MODEL = "gemini-3.8-flash"
 # Standard USD per 1M tokens (input, output)
-PRICING = {
-    "gemini-3.5-flash-lite": (0.30, 2.50),
-    "gemini-3.5-flash": (0.75, 3.75),
-    "gemini-3.8-flash": (0.75, 3.75),
-    "gpt-5-mini": (0.25, 2.00),
-    "gpt-4.1-mini": (0.40, 1.60),
-}
+IN_RATE_USD = 0.75
+OUT_RATE_USD = 3.75
 
 JSON_SCHEMA = {
     "type": "object",
@@ -157,52 +152,6 @@ def call_gemini(model: str, image_b64: str, prompt: str) -> tuple[dict, int, int
     return json.loads(text), in_tok, out_tok
 
 
-def call_openai(model: str, image_b64: str, prompt: str) -> tuple[dict, int, int]:
-    api_key = os.environ["OPENAI_API_KEY"]
-    url = "https://api.openai.com/v1/chat/completions"
-    payload = {
-        "model": model,
-        "messages": [
-            {
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": prompt},
-                    {
-                        "type": "image_url",
-                        "image_url": {"url": f"data:image/jpeg;base64,{image_b64}"},
-                    },
-                ],
-            }
-        ],
-        "response_format": {
-            "type": "json_schema",
-            "json_schema": {
-                "name": "road_attributes",
-                "strict": True,
-                "schema": JSON_SCHEMA,
-            },
-        },
-        "max_completion_tokens": 512,
-    }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {api_key}",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    text = data["choices"][0]["message"]["content"]
-    usage = data.get("usage", {})
-    return (
-        json.loads(text),
-        int(usage.get("prompt_tokens", 0)),
-        int(usage.get("completion_tokens", 0)),
-    )
-
-
 def cohen_kappa(a: pd.Series, b: pd.Series) -> float:
     po = float((a == b).mean())
     pe = float(a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean()))
@@ -241,7 +190,7 @@ def evaluate(kim: pd.DataFrame, out_path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", required=True, choices=sorted(PRICING))
+    parser.add_argument("--model", default=MODEL)
     parser.add_argument("--stage", required=True, choices=["pilot", "full"])
     parser.add_argument("--cap-usd", type=float, required=True)
     parser.add_argument("--workers", type=int, default=8)
@@ -270,9 +219,6 @@ def main() -> None:
                 done.add(rec["url_img0"])
                 spent += float(rec.get("cost_usd", 0.0))
 
-    in_rate, out_rate = PRICING[args.model]
-    is_gemini = args.model.startswith("gemini")
-
     LOGGER.info(
         "Model=%s stage=%s target=%d already_done=%d spent=$%.4f cap=$%.2f",
         args.model,
@@ -292,12 +238,8 @@ def main() -> None:
             return None
         img_b64 = base64.b64encode(Path(row["image_path"]).read_bytes()).decode("ascii")
         t0 = time.time()
-        parsed, in_tok, out_tok = (
-            call_gemini(args.model, img_b64, prompt_text)
-            if is_gemini
-            else call_openai(args.model, img_b64, prompt_text)
-        )
-        cost = (in_tok * in_rate + out_tok * out_rate) / 1_000_000.0
+        parsed, in_tok, out_tok = call_gemini(args.model, img_b64, prompt_text)
+        cost = (in_tok * IN_RATE_USD + out_tok * OUT_RATE_USD) / 1_000_000.0
         return {
             "url_img0": row["url_img0"],
             "model": args.model,

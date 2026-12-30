@@ -12,14 +12,23 @@ AUDIT_PATH = REPO / "data" / "extracted" / "streetsense_audit_gemini_3_8_flash.j
 BATCH_RAW_PATH = REPO / "data" / "extracted" / "global_streetview_gemini.jsonl.gz"
 PROMPT_PATH = REPO / "prompts" / "road_attributes.txt"
 
+EXPECTED_RELEASE_COLS = [
+    "location_id",
+    "model",
+    "is_road_view",
+    "paved_sidewalk",
+    "road_markings",
+    "litter",
+    "cracks",
+    "potholes",
+]
+
 
 def test_release_table_schema_and_counts():
     df = pd.read_csv(RELEASE_PATH)
+    assert list(df.columns) == EXPECTED_RELEASE_COLS
     assert len(df) == 9997
     assert df["location_id"].is_unique
-    assert df["city"].nunique() == 82
-    assert df["region"].nunique() == 6
-    assert "image_path" not in df.columns
     assert set(df["road_markings"].dropna()) <= {"clear", "not_clear", "none"}
     assert int(df["is_road_view"].sum()) == 9516
 

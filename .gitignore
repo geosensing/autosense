@@ -1,5 +1,4 @@
 .DS_Store
-/data/build/
 /work/
 /.venv/
 __pycache__/

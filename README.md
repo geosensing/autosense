@@ -47,14 +47,13 @@ uv sync --locked --python 3.13
 uv run --no-sync make check
 ```
 
-To rebuild the intermediate manifest from a sibling checkout of `mw_streetview`, re-score the 302-image manual audit, or run the resumable Gemini Batch pass (requires `GEMINI_API_KEY`):
+To re-score the 302-image manual audit or run the resumable Gemini Batch pass against a sibling checkout of `mw_streetview` (requires `GEMINI_API_KEY`):
 
 ```sh
-uv run --no-sync python scripts/01_prepare_manifest.py
-uv run --no-sync python scripts/02_benchmark_audit.py --model gemini-3.8-flash --stage full --cap-usd 0
-uv run --no-sync python scripts/03_run_batch.py submit --chunk-size 1000
-uv run --no-sync python scripts/03_run_batch.py status
-uv run --no-sync python scripts/03_run_batch.py collect
+uv run --no-sync python scripts/01_benchmark_audit.py --stage full --cap-usd 0
+uv run --no-sync python scripts/02_run_batch.py submit --chunk-size 1000
+uv run --no-sync python scripts/02_run_batch.py status
+uv run --no-sync python scripts/02_run_batch.py collect
 ```
 
 Map frame © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Google Maps Platform terms](https://cloud.google.com/maps-platform/terms) restrict model development and evaluation using Maps content.
