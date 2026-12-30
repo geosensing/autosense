@@ -73,11 +73,17 @@ def test_prompt_present():
 def test_generated_tables_present():
     val = pd.read_csv(REPO / "tabs" / "validation.csv")
     reg = pd.read_csv(REPO / "tabs" / "regional_shares.csv")
+    ps = pd.read_csv(REPO / "tabs" / "regional_poststrat.csv")
     assert len(val) == 5
     assert len(reg) == 7
+    assert len(ps) == 6
     assert (
         int(reg.loc[reg["region"] == "All usable road views", "usable_views"].iloc[0])
         == 9516
     )
+    assert int(ps["usable_views"].sum()) == 6504
     assert (REPO / "tabs" / "validation.tex").is_file()
     assert (REPO / "tabs" / "regional_shares.tex").is_file()
+    assert (REPO / "tabs" / "regional_poststrat.tex").is_file()
+    assert (REPO / "figs" / "regional_poststrat.pdf").is_file()
+    assert (REPO / "figs" / "coverage_and_road_tiers.pdf").is_file()

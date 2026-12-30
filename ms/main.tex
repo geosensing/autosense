@@ -41,15 +41,33 @@
 
 Frontier vision-language models (\texttt{gemini-3.8-flash}, under \$0.001 per image in batch mode) can measure visible street infrastructure at global scale only when paired with two safeguards: a frozen OpenStreetMap sampling frame that records where Google Street View fails to return an image, and a human audit that separates measurable attributes from unmeasurable ones.
 
-Across 9,516 usable Google Street View road frames in 82 cities and 6 world regions, visible pedestrian infrastructure and street cleanliness diverge sharply by region. Paved sidewalks appear in 70.2\% of photographed streets in Europe and Central Asia and 69.2\% in the Americas, compared with 10.1\% in Sub-Saharan Africa and 6.9\% in South Asia. Noticeable litter runs the opposite way, from 3.5\% in Europe and Central Asia to 35.4\% in South Asia, and clear road markings appear in 39.8\% of views in Europe and Central Asia versus 8.9\% in Sub-Saharan Africa and 14.4\% in South Asia. Because Street View coverage varies by city and road class, unweighted image shares describe photographed streets rather than road-length-weighted city totals.
+Across the 75-city regional lottery in \texttt{mw\_streetview} (57 covered cities, 6,504 usable road views), post-stratifying equal-city estimates to OpenStreetMap road tiers (\texttt{survey::postStratify}) confirms sharp regional gaps in visible street infrastructure. Paved sidewalks appear on 70.0\% (SE 3.8) of streets in the Americas and 60.5\% (SE 7.2) in Europe and Central Asia, compared with 16.3\% (SE 7.5) in Sub-Saharan Africa and 3.1\% (SE 0.8) in South Asia. Noticeable litter runs in the opposite direction, from 3.4\% (SE 1.6) in Europe and Central Asia to 33.8\% (SE 3.8) in South Asia. Coverage differs sharply across regions (79.6\% of sampled OSM points in the Americas and 70.9\% in South Asia versus 18.9\% in Sub-Saharan Africa and 12.2\% in MENA and Pakistan), which widens uncertainty in sparsely covered regions and makes coverage part of the substantive finding.
 
-\section{Validation and Data}
+\section{Validation}
 
 Before coding the 82-city sample, we validated \texttt{gemini-3.8-flash} (\texttt{prompts/road\_attributes.txt}) on the 302-image manual audit from \texttt{streetsense} (Bangkok, Jakarta, and Lagos). Table~\ref{tab:validation} reports agreement and Cohen's $\kappa$ by attribute. At $640 \times 640$ pixels from a single camera angle, shadows, asphalt patches, wet spots, and stitching blur fool both humans and vision models on potholes.
 
 \input{../tabs/validation.tex}
 
-Table~\ref{tab:regional_shares} summarizes unweighted attribute shares across the 9,516 usable road views in 82 cities, joined 1-to-1 on \texttt{location\_id} to \texttt{mw\_streetview}. All 9,997 source JPEGs, per-image SHA-256 manifests, raw Gemini Batch API responses, coded attributes, and the prompt text are archived under restricted access at \href{https://doi.org/10.5281/zenodo.25768739}{doi:10.5281/zenodo.25768739}.
+\section{Post-stratified regional estimates and coverage}
+
+Table~\ref{tab:regional_poststrat} and Figure~\ref{fig:regional_poststrat} report equal-city estimates for the 75-city regional lottery post-stratified to OpenStreetMap road tiers (major road, local street, walking route) using \texttt{survey::postStratify()} with city-clustered standard errors. Figure~\ref{fig:coverage_tiers} contrasts Street View coverage and sidewalk shares across road tiers within each region. Unweighted pooled shares across all 82 cities (including the 25 non-lottery sites) appear in Table~\ref{tab:regional_shares}. All 9,997 source JPEGs, per-image SHA-256 manifests, raw Gemini Batch API responses, coded attributes, and the prompt text are archived under restricted access at \href{https://doi.org/10.5281/zenodo.25768739}{doi:10.5281/zenodo.25768739}.
+
+\input{../tabs/regional_poststrat.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figs/regional_poststrat.pdf}
+\caption{Equal-city raw versus OpenStreetMap road-tier post-stratified shares across the 75-city regional lottery (57 covered cities, $N = 6{,}504$ usable road views). Region labels show covered over drawn cities; horizontal bars are 95\% city-clustered confidence intervals.}
+\label{fig:regional_poststrat}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{../figs/coverage_and_road_tiers.pdf}
+\caption{Google Street View coverage across all 75,000 regional-lottery OpenStreetMap points (left) and paved sidewalk shares among usable views (right), disaggregated by OpenStreetMap road tier.}
+\label{fig:coverage_tiers}
+\end{figure}
 
 \input{../tabs/regional_shares.tex}
 
