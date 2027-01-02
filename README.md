@@ -43,7 +43,7 @@ The 9,997 source JPEGs, per-image SHA-256 manifest, coded attributes, raw Gemini
 Run tests and linting offline from the repository root:
 
 ```sh
-uv sync --locked --python 3.13
+uv sync --locked --python 3.14
 uv run --no-sync make tables
 uv run --no-sync make check
 ```
